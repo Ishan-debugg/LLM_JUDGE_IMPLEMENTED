@@ -1,0 +1,12 @@
+litellm
+groq
+google-generativeai
+python-dotenv
+pandas
+psycopg2-binary
+sqlalchemy
+streamlit
+plotly
+tqdm
+scipy
+scikit-learn
