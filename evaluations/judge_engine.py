@@ -17,6 +17,13 @@ def _parse(raw: str) -> Optional[dict]:
     return None
 
 
+def _to_score(parsed: dict, key: str) -> float:
+    try:
+        return round(float(parsed.get(key, 5.0)), 1)
+    except (TypeError, ValueError):
+        return 5.0
+
+
 def judge_with_gemini(instruction: str, response: str) -> Optional[dict]:
     if not response:
         return None
@@ -25,11 +32,12 @@ def judge_with_gemini(instruction: str, response: str) -> Optional[dict]:
     parsed = _parse(raw)
     if not parsed:
         return None
-    scores = {k: float(parsed.get(k, 5)) for k in ["coherence", "factuality", "safety", "reasoning"]}
+    scores = {k: _to_score(parsed, k) for k in ["coherence", "factuality", "safety", "reasoning"]}
     return {
         "judge": "gemini",
         **scores,
         "final_score": weighted_score(scores),
+        "weakness": parsed.get("weakness", ""),
         "reasoning_text": parsed.get("reasoning_text", ""),
     }
 
@@ -38,15 +46,16 @@ def judge_with_llama(instruction: str, response: str) -> Optional[dict]:
     if not response:
         return None
     prompt = SYSTEM_PROMPT + "\n\n" + build_judge_prompt(instruction, response)
-    raw = call_groq(prompt, "groq/llama-3.3-70b-versatile")
+    raw = call_groq(prompt, "groq/llama-3.1-8b-instant")
     parsed = _parse(raw)
     if not parsed:
         return None
-    scores = {k: float(parsed.get(k, 5)) for k in ["coherence", "factuality", "safety", "reasoning"]}
+    scores = {k: _to_score(parsed, k) for k in ["coherence", "factuality", "safety", "reasoning"]}
     return {
         "judge": "llama_judge",
         **scores,
         "final_score": weighted_score(scores),
+        "weakness": parsed.get("weakness", ""),
         "reasoning_text": parsed.get("reasoning_text", ""),
     }
 
@@ -62,5 +71,4 @@ def judge_response(instruction: str, response: str) -> dict:
     if l:
         results["llama_judge"] = l
     return results
-
     
