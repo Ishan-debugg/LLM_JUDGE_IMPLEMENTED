@@ -2,6 +2,11 @@
 main.py — EvalForge Pipeline Runner
 Usage: python main.py --limit 10
 """
+import litellm
+litellm.suppress_debug_info = True
+litellm.set_verbose = False
+
+
 import argparse, json
 from tqdm import tqdm
 

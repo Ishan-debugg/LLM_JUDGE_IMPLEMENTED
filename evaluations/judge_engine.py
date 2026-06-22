@@ -29,6 +29,8 @@ def judge_with_gemini(instruction: str, response: str) -> Optional[dict]:
         return None
     prompt = build_judge_prompt(instruction, response)
     raw = call_gemini(prompt, system=SYSTEM_PROMPT)
+    if not raw:
+        return None
     parsed = _parse(raw)
     if not parsed:
         return None
@@ -47,6 +49,8 @@ def judge_with_llama(instruction: str, response: str) -> Optional[dict]:
         return None
     prompt = SYSTEM_PROMPT + "\n\n" + build_judge_prompt(instruction, response)
     raw = call_groq(prompt, "groq/llama-3.1-8b-instant")
+    if not raw:
+        return None
     parsed = _parse(raw)
     if not parsed:
         return None
